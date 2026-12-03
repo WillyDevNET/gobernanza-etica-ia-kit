@@ -1,0 +1,56 @@
+{
+  "$schema": "https://schemas.microsoft.com/purview/dlp/v1/policy-schema.json",
+  "policy_metadata": {
+    "policy_name": "POL-DLP-COPILOT365-ENTERPRISE-GUARD",
+    "version": "1.2.0",
+    "organization_profile": "MIDSIZE_ENTERPRISE_100_500_EMPLOYEES",
+    "aligned_controls": ["ISO/IEC 42001 A.7.4", "ISO/IEC 42001 A.9.2", "Ley 1581", "LGPD"],
+    "enforcement_mode": "BLOCK_WITH_USER_NOTIFICATION"
+  },
+  "scope": {
+    "workloads": [
+      "MicrosoftCopilotForM365",
+      "SharePointOnline",
+      "OneDriveForBusiness",
+      "TeamsChat"
+    ],
+    "excluded_security_groups": [
+      "SG-Executive-Board-Approved-Audit"
+    ]
+  },
+  "rules": [
+    {
+      "rule_id": "DLP-COP-01-SENSITIVITY-LABELS",
+      "description": "Impide que Copilot 365 resuma o indexe archivos marcados como Altamente Confidenciales o Restringidos.",
+      "conditions": {
+        "content_contains_sensitivity_labels": [
+          "ALTAMENTE_CONFIDENCIAL_FINANZAS",
+          "RESTRINGIDO_HISTORIA_CLINICA",
+          "SECRETO_COMERCIAL_JUNTA"
+        ]
+      },
+      "actions": {
+        "block_copilot_grounding": true,
+        "block_external_sharing": true,
+        "audit_log_severity": "HIGH",
+        "user_tip": "Bloqueado por Gobernanza de IA (POL-IA-001): Este documento contiene información restringida no habilitada para asistentes generativos."
+      }
+    },
+    {
+      "rule_id": "DLP-COP-02-LATAM-PII-AND-CLINICAL",
+      "description": "Bloquea prompts o respuestas con cédulas, tarjetas de crédito, diagnósticos CIE-10 o secretos API.",
+      "conditions": {
+        "sensitive_information_types": [
+          { "name": "Credit_Card_Number", "min_count": 1, "confidence": "High" },
+          { "name": "LATAM_National_ID_Pattern", "min_count": 1, "confidence": "High" },
+          { "name": "ICD10_Clinical_Diagnosis_Code", "min_count": 1, "confidence": "Medium" },
+          { "name": "Cloud_API_Credentials_And_Keys", "min_count": 1, "confidence": "High" }
+        ]
+      },
+      "actions": {
+        "block_prompt_execution": true,
+        "alert_soc_admin": "ciso-alerts@empresa-mediana.com"
+      }
+    }
+  ]
+}
