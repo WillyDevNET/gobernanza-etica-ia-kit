@@ -1,0 +1,32 @@
+# ch10_hoja_de_ruta/agentic_delegation_policy.yaml
+# Contrato de Autonomía Acotada y Memoria Segura (Horizonte 2027-2030)
+
+apiVersion: agentic.governance.ai/v1alpha1
+kind: BoundedAutonomyPolicy
+metadata:
+  agent_id: "FIN-TREASURY-REBALANCER-AGENT-01"
+  sector: "Banca"
+  human_principal_owner: "director.tesoreria@banco.latam"
+
+identity_and_delegation:
+  spiffe_workload_id: "spiffe://banco.latam/agents/treasury-rebalancer-01"
+  max_delegation_depth: 2
+  require_cryptographic_intent_token: true
+
+action_and_financial_guardrails:
+  autonomous_execution_cap_usd: 10000.00
+  daily_cumulative_cap_usd: 50000.00
+  prohibited_irreversible_actions:
+    - "EXTERNAL_WIRE_TRANSFER_NEW_BENEFICIARY"
+    - "CREDIT_LINE_PERMANENT_CANCELLATION"
+    - "CLINICAL_PRESCRIPTION_ISSUANCE"
+
+persistent_memory_hygiene:
+  memory_encryption_kms: true
+  sanitize_before_long_term_write: true
+  memory_ttl_days: 90
+  allow_cross_tenant_memory_sharing: false
+
+circuit_breaker_and_observability:
+  anomaly_loop_detection_max_steps: 12
+  kill_switch_endpoint: "https://agent-ctrl.banco.internal/v1/revoke/FIN-TREASURY-REBALANCER-AGENT-01"

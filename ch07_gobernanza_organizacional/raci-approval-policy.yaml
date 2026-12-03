@@ -1,0 +1,35 @@
+# ch07_gobernanza_organizacional/raci-approval-policy.yaml
+# Política de Segregación de Funciones y Aprobaciones RACI (ISO/IEC 42001 Control A.3)
+
+apiVersion: governance.ai.enterprise/v1
+kind: RaciApprovalPolicy
+metadata:
+  policy_id: "RACI-SEGREGATION-POLICY-2026"
+  standard_alignment: ["ISO/IEC 42001 A.3", "Three Lines of Defense"]
+
+segregation_of_duties:
+  enforce_builder_reviewer_separation: true
+  prohibited_self_approval_roles:
+    - "MODEL_BUILDER"
+    - "LEAD_DATA_SCIENTIST"
+    - "PROMPT_ENGINEER"
+
+tier_approval_requirements:
+  LEVEL_1_MINIMAL_RISK:
+    required_roles:
+      - "BUSINESS_OWNER"
+    sla_business_days: 2
+
+  LEVEL_2_LIMITED_RISK:
+    required_roles:
+      - "BUSINESS_OWNER"
+      - "AI_GOVERNANCE_CHAMPION"
+    sla_business_days: 5
+
+  LEVEL_3_HIGH_RISK:
+    required_roles:
+      - "BUSINESS_OWNER"               # 1ª Línea (Accountable)
+      - "SECOND_LINE_AI_RISK_OFFICER"  # 2ª Línea (Equidad, Red Team y Riesgo)
+      - "DPO_OR_LEGAL_COUNSEL"         # 2ª Línea (Privacidad y Base Legal)
+    require_exec_committee_quorum: true
+    sla_business_days: 15

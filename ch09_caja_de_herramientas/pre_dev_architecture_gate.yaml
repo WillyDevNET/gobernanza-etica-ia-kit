@@ -1,0 +1,67 @@
+# ch09_caja_de_herramientas/pre_dev_architecture_gate.yaml
+# Plantilla 2: Checklist de Diseño Ético y Arquitectura Pre-Desarrollo (ISO 42001 A.6 / IEEE 7000)
+
+apiVersion: governance.ai.enterprise/v1
+kind: PreDevelopmentArchitectureChecklist
+metadata:
+  system_id: "BANK-MICROCREDIT-SCORING-V4"
+  sector: "Banca"
+  risk_tier: "LEVEL_3_HIGH_RISK"
+  architect_lead: "arquitectura.ia@neobanco.latam"
+  review_date_utc: "2026-12-02T18:00:00Z"
+
+checklist_verification:
+  chk_01_nominal_business_owner:
+    status: "PASS"
+    owner_email: "vp.credito.digital@neobanco.latam"
+
+  chk_02_formal_fairness_definition:
+    status: "PASS"
+    selected_metric: "EQUAL_OPPORTUNITY_AND_DISPARATE_IMPACT"
+    approved_min_threshold: 0.85
+
+  chk_03_datasheet_and_legal_basis:
+    status: "PASS"
+    datasheet_uri: "s3://ai-governance-vault/datasheets/credit-cashflow-2026.yaml"
+    legal_basis: "EXPLICIT_CONSENT_LEY_1581"
+
+  chk_04_proxy_variable_audit_completed:
+    status: "PASS"
+    max_nmi_detected: 0.09
+    removed_proxy_features:
+      - "device_model_price_tier"
+      - "cell_tower_night_cluster"
+      - "os_version"
+
+  chk_05_objective_target_label_verified:
+    status: "PASS"
+    target_definition: "default_90_days_verified_cashflow_cohort"
+
+  chk_06_rag_document_acl_trimming:
+    status: "NOT_APPLICABLE"
+
+  chk_07_llm_zero_data_retention:
+    status: "PASS"
+    provider: "AWS_BEDROCK_SA_EAST_1"
+    zdr_verified: true
+
+  chk_08_deterministic_tool_guardrails:
+    status: "PASS"
+    policy_engine: "OPA_REGO_CREDIT_LIMITS_V2"
+
+  chk_09_counterfactual_xai_service:
+    status: "PASS"
+    max_latency_ms: 145
+
+  chk_10_anti_automation_bias_hitl_ui:
+    status: "PASS"
+    confidence_routing_threshold: 0.75
+
+  chk_11_kill_switch_circuit_breaker:
+    status: "PASS"
+    endpoint: "https://control-plane.neobanco.internal/v1/killswitch/BANK-MICROCREDIT-SCORING-V4"
+    tested_switchover_seconds: 1.4
+
+  chk_12_frugal_ai_sizing_justification:
+    status: "PASS"
+    selected_architecture: "LightGBM_Tabular_Plus_SLM_Explainer"

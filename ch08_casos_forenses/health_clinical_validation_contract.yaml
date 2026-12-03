@@ -1,0 +1,30 @@
+# ch08_casos_forenses/health_clinical_validation_contract.yaml
+# Contrato de Validación Clínica y Equidad (ISO 42001 A.5 / NIST MEASURE / EU AI Act Art. 10)
+
+apiVersion: health.governance.ai/v1
+kind: ClinicalModelValidationContract
+metadata:
+  system_id: "HEALTH-CHRONIC-TRIAGE-003"
+  clinical_owner: "director.medico.calidad@redsalud.latam"
+  regulatory_classification: "HIGH_RISK_MEDICAL_DECISION_SUPPORT"
+
+target_variable_governance:
+  prohibited_proxy_targets:
+    - "historical_healthcare_expenditure_usd"
+    - "insurance_claim_volume"
+    - "out_of_pocket_billing_amount"
+  approved_clinical_target: "composite_biomarker_and_er_readmission_index_90d"
+
+stratified_performance_gates:
+  minimum_recall_sensitivity_all_subgroups: 0.88
+  max_sensitivity_gap_between_subgroups: 0.04
+  mandatory_subgroups:
+    - "urban_vs_rural_residence"
+    - "income_quintile_q1_vs_q5"
+    - "ethnic_self_identification"
+    - "gender_and_age_brackets"
+
+human_in_the_loop_protocol:
+  mode: "CLINICIAN_MANDATORY_REVIEW"
+  auto_exclusion_prohibited: true
+  alert_display: "Mostrar biomarcadores críticos junto al score; prohibido ocultar pacientes con HbA1c > 8.5%"

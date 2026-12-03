@@ -1,0 +1,24 @@
+# ch08_casos_forenses/public_transit_edge_privacy.yaml
+# Arquitectura de Analítica Urbana sin Vigilancia Biométrica (UNESCO / EU AI Act Art. 5.1.h / Leyes Datos LatAm)
+
+apiVersion: civic.governance.ai/v1
+kind: EdgeAnalyticsDeploymentManifest
+metadata:
+  project_id: "METRO-CROWD-SAFETY-EDGE-02"
+  authority_owner: "secretaria.movilidad.innovacion@ciudad.gov"
+  fria_assessment_id: "FRIA-PUBLIC-2026-011"
+  regulatory_alignment:
+    - "EU AI Act Art. 5.1.h & Art. 27 (FRIA)"
+    - "UNESCO Recommendation on the Ethics of AI"
+    - "Ley 1581 de 2012 / LGPD / Ley 21.719"
+
+biometric_safeguards:
+  facial_recognition_enabled: false
+  biometric_template_storage: "STRICTLY_PROHIBITED"
+  edge_pixel_destruction_ms: 50  # Los frames crudos se descartan en RAM tras extraer conteo anónimo
+  output_telemetry_schema: "AGGREGATED_CROWD_DENSITY_AND_FALL_DETECTION_ONLY"
+
+public_transparency_and_oversight:
+  physical_signage_qr_portal: "https://transparencia-ia.ciudad.gov/proyectos/METRO-CROWD-SAFETY-EDGE-02"
+  independent_civil_oversight_board: true
+  automated_police_dispatch_prohibited: true

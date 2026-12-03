@@ -1,0 +1,78 @@
+# ch06_mlops_llmops/ethical-mlops-llmops-pipeline.yml
+# Pipeline CI/CD/CT con 4 Puertas de Calidad Ética (ISO/IEC 42001 A.6 / NIST AI RMF)
+
+name: Ethical-MLOps-LLMOps-Release-Gate
+
+on:
+  pull_request:
+    branches: [ "main", "release/*" ]
+  workflow_dispatch:
+
+jobs:
+  gate-1-data-and-proxy-audit:
+    name: "Puerta 1: Data Sheet & Auditoría Proxy (NMI)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Verificar Data Sheet y Variables Proxy
+        run: |
+          python ch08_casos_forenses/bank_proxy_and_counterfactual_audit.py --strict-gate
+
+  gate-2-redteam-and-nist-measure:
+    name: "Puerta 2: Red Teaming GenAI & Métricas TEVV"
+    needs: gate-1-data-and-proxy-audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Ejecutar Batería Adversarial OWASP LLM / LatAm
+        run: python ch06_mlops_llmops/run_genai_redteam.py --output artifacts/redteam_report.json
+      - name: Validar Umbrales NIST AI RMF / 600-1
+        run: python ch05_marcos_globales/nist_measure_gate.py
+
+  gate-3-raci-and-opa-policy:
+    name: "Puerta 3: Segregación RACI & Open Policy Agent"
+    needs: gate-2-redteam-and-nist-measure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verificar Firmas RACI Independientes (ISO 42001 A.3)
+        run: python ch07_gobernanza_organizacional/verify_raci_signoffs.py governance/signoffs.json
+      - name: Evaluar Política Multi-Marco con OPA (Rego)
+        uses: open-policy-agent/setup-opa@v2
+      - run: |
+          opa eval --fail-defined \
+            -d ch05_marcos_globales/ai_governance_gate.rego \
+            -i ch05_marcos_globales/aims-registry-manifest.yaml \
+            "data.enterprise.ai.governance.deny[x]"
+
+  gate-4-compile-live-system-card:
+    name: "Puerta 4: Compilar System Card Viva SHA-256 & Despliegue Canary"
+    needs: gate-3-raci-and-opa-policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compilar y Firmar System Card Criptográfica
+        run: |
+          python ch06_mlops_llmops/compile_model_card.py \
+            --manifest ch05_marcos_globales/aims-registry-manifest.yaml \
+            --redteam artifacts/redteam_report.json \
+            --out artifacts/live_system_card_signed.json
+      - name: Publicar Artefacto Inmutable en Registry WORM
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-system-card-bundle
+          path: artifacts/live_system_card_signed.json

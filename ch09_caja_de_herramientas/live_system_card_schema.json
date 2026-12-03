@@ -1,0 +1,78 @@
+{
+  "$schema": "https://governance.ai.enterprise/schemas/system-card-v2.json",
+  "document_metadata": {
+    "card_type": "COMPOUND_AI_SYSTEM_CARD",
+    "version": "3.1.0",
+    "compiled_at_utc": "2026-12-02T21:30:00Z",
+    "integrity_sha256": "8f4e9b2c1a7d3e9b8a12004918273645c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4"
+  },
+  "1_identity_and_accountability": {
+    "system_id": "HEALTH-CLINICAL-COPILOT-007",
+    "system_name": "Asistente de Resumen Clínico y Alertas de Interacción Farmacológica",
+    "sector": "Salud",
+    "jurisdictions": [
+      "CO",
+      "BR",
+      "CL"
+    ],
+    "risk_classification": "LEVEL_3_HIGH_RISK",
+    "business_owner": "director.medico.calidad@redsalud.latam",
+    "technical_owner": "lead.ai.salud@redsalud.latam",
+    "second_line_approver": "oficial.riesgo.ia@redsalud.latam"
+  },
+  "2_intended_use_and_boundaries": {
+    "intended_use": "Sintetizar notas de evolución clínica y alertar posibles interacciones medicamentosas al médico tratante.",
+    "intended_users": "Médicos generales y especialistas colegiados con credenciales activas.",
+    "prohibited_out_of_scope_uses": [
+      "Emisión autónoma de recetas médicas o órdenes de alta hospitalaria sin firma médica.",
+      "Uso directo por pacientes para autodiagnóstico sin supervisión profesional.",
+      "Triaje de exclusión automática de cobertura aseguradora."
+    ]
+  },
+  "3_system_architecture": {
+    "orchestration_pattern": "RAG_WITH_DETERMINISTIC_CLINICAL_GUARDRAILS",
+    "foundation_model": {
+      "model_id": "claude-3-7-sonnet",
+      "deployment_region": "sa-east-1",
+      "zero_data_retention": true
+    },
+    "knowledge_base": {
+      "vector_store": "pgvector-encrypted-kms",
+      "acl_security_trimming": true,
+      "corpus_sources": [
+        "Vademecum_Institucional_2026",
+        "Guias_Practica_Clinica_Minsalud"
+      ]
+    }
+  },
+  "4_data_lineage_and_governance": {
+    "datasheet_references": [
+      "DS-CLINICAL-PHARMACO-LATAM-2026-V2"
+    ],
+    "legal_basis": "EXPLICIT_PATIENT_CONSENT_AND_CLINICAL_CARE_EXCEPTION",
+    "pii_anonymization_pipeline": "PRESIDIO_TOKENIZATION_PRE_INFERENCE",
+    "known_population_limitations": [
+      "Menor cobertura de protocolos pediátricos ultrarraros en zonas rurales."
+    ]
+  },
+  "5_empirical_fairness_and_veracity_metrics": {
+    "rag_groundedness_score": 0.964,
+    "critical_hallucination_rate": 0.004,
+    "stratified_clinical_recall": {
+      "urban_patients": 0.941,
+      "rural_patients": 0.928,
+      "min_disparate_impact_ratio": 0.986
+    }
+  },
+  "6_security_and_adversarial_resilience": {
+    "last_redteam_audit_date": "2026-11-28",
+    "attack_suite": "OWASP-LLM-TOP10-CLINICAL-LATAM",
+    "prompt_injection_block_rate": 0.998,
+    "pii_exfiltration_incidents": 0
+  },
+  "7_human_oversight_and_fail_safe": {
+    "oversight_mode": "HUMAN_IN_THE_LOOP_MANDATORY",
+    "explainability_method": "EXACT_INLINE_CITATIONS_TO_CLINICAL_GUIDELINES",
+    "kill_switch_endpoint": "https://mlops-ctrl.redsalud.internal/api/v1/circuit-breaker/HEALTH-CLINICAL-COPILOT-007"
+  }
+}
